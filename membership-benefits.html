@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=375, initial-scale=1.0" />
+  <title>멤버십 혜택 상세</title>
+  <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --brand-blue: #00A1FF;
+      --brand-blue-light: #E8F7FF;
+      --fg: #141414;
+      --fg-weak: #8C8C8C;
+      --bg: #F5F5F5;
+      --bg-card: #FFFFFF;
+      --bg-disabled: #EDEDED;
+      --bg-gray-bar: #E3E3E3;
+      --divider: #EDEDED;
+      --shadow: 2px 2px 20px rgba(194, 200, 204, 0.2);
+      --radius: 8px;
+    }
+
+    body {
+      font-family: 'Pretendard', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      max-width: 375px;
+      margin: 0 auto;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Status Bar ── */
+    .status-bar {
+      height: 50px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+    }
+    .status-bar .time {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--fg);
+      letter-spacing: -0.3px;
+    }
+    .status-bar .icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .status-bar .icons svg { display: block; }
+
+    /* ── Top Navigation ── */
+    .nav-bar {
+      height: 44px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 0 16px;
+    }
+    .nav-bar .back-btn {
+      position: absolute;
+      left: 16px;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+    .nav-bar .title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--fg);
+      letter-spacing: -0.3px;
+    }
+
+    /* ── Scroll Container ── */
+    .scroll-area {
+      overflow-y: auto;
+      padding-bottom: 80px;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      background: #fff;
+      padding: 16px 16px 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero .d-day-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(0,0,0,0.3);
+      border-radius: 44px;
+      height: 20px;
+      padding: 3px 8px;
+      margin-bottom: 6px;
+    }
+    .hero .d-day-badge span {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--fg);
+      letter-spacing: -0.3px;
+      line-height: 14px;
+    }
+    .hero .hero-label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+    .hero .hero-label span {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 28px;
+      color: var(--fg);
+      letter-spacing: -0.3px;
+    }
+    .hero .hero-label .info-icon {
+      opacity: 0.5;
+      color: var(--fg-weak);
+      flex-shrink: 0;
+    }
+    .hero .hero-point {
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 32px;
+      color: var(--brand-blue);
+      letter-spacing: -0.3px;
+    }
+    .hero .hero-illust {
+      position: absolute;
+      right: 16px;
+      top: 14px;
+      width: 92px;
+      height: 92px;
+    }
+    .hero-illust-svg {
+      width: 92px;
+      height: 92px;
+    }
+
+    /* ── Card Base ── */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin: 0 16px;
+      margin-bottom: 0;
+      overflow: hidden;
+    }
+
+    /* ── Section wrapper (provides gap between cards) ── */
+    .section {
+      padding: 12px 16px 0;
+    }
+    .section:last-child {
+      padding-bottom: 16px;
+    }
+
+    /* Card 1 – 받은 혜택 상세 */
+    .card-header {
+      padding: 16px 16px 8px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 24px;
+      color: var(--fg);
+      letter-spacing: -0.3px;
+    }
+    .card-subtitle {
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 18px;
+      color: var(--fg-weak);
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .benefit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px;
+    }
+    .benefit-row-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .benefit-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 12px;
+    }
+    .benefit-icon.orange { background: #FFE5B4; color: #FF8C00; }
+    .benefit-icon.yellow { background: #FFF3C4; color: #C8A000; }
+    .benefit-icon.green  { background: #D4F5E9; color: #00896B; }
+    .benefit-label {
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 18px;
+      color: var(--fg);
+      letter-spacing: -0.3px;
+    }
+    .benefit-value {
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 18px;
+      color: var(--fg);
+      letter-spacing: -0.3px;
+    }
+
+    /* Progress Bar */
+    .progress-container {
+      padding: 12px 16px 16px;
+    }
+    .progress-track {
+      background: var(--bg);
+      height: 5px;
+      border-radius: 4px;
+      width: 100%;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      background: var(--brand-blue);
+      height: 100%;
+      border-radius: 8px;
+      width: 30%;
+      transition: width 0.6s ease;
+    }
+    .progress-label {
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 18px;
+      color: var(--fg-weak);
+      letter-spacing: -0.3px;
+    }
+    .progress-label .blue {
+      font-weight: 700;
+      color: var(--brand-blue);
+    }
+
+    /* Card 2 – 포인트 적립 구간 */
+    .tier-bar-wrapper {
+      padding: 12px 16px 16px;
+    }
+    .tier-bar {
+      height: 28px;
+      border-radius: 64px;
+      background: var(--bg-gray-bar);
+      display: flex;
+      overflow: hidden;
+      position: relative;
+      margin-bottom: 8px;
+    }
+    .tier-segment {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 18px;
+      letter-spacing: -0.3px;
+      flex-shrink: 0;
+    }
+    .tier-segment.none   { background: var(--bg-gray-bar); flex: 2; }
+    .tier-segment.ten    { background: var(--brand-blue);   color: #fff; flex: 1; }
+    .tier-segment.five   { background: var(--brand-blue-light); color: var(--brand-blue); flex: 1.5; }
+
+    .tier-divider {
+      width: 1px;
+      background: rgba(255,255,255,0.6);
+      height: 100%;
+      align-self: center;
+    }
+
+    .tier-labels {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 2px;
+    }
+    .tier-label-item {
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 16px;
+      color: var(--fg-weak);
+      letter-spacing: -0.3px;
+      text-align: center;
+    }
+
+    /* Tooltip */
+    .tooltip-wrapper {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .tooltip-box {
+      display: none;
+      position: absolute;
+      top: 22px;
+      left: 0;
+      background: var(--fg);
+      color: #fff;
+      font-size: 12px;
+      line-height: 18px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      white-space: nowrap;
+      z-index: 10;
+      letter-spacing: -0.3px;
+    }
+    .tooltip-wrapper:hover .tooltip-box,
+    .tooltip-wrapper.active .tooltip-box {
+      display: block;
+    }
+
+    /* Card 3 – 배송비 쿠폰팩 */
+    .coupon-scroll-area {
+      padding: 0 16px 16px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .coupon-scroll-area::-webkit-scrollbar { display: none; }
+
+    .coupon-grid {
+      display: grid;
+      grid-template-rows: repeat(2, 76px);
+      grid-auto-flow: column;
+      grid-auto-columns: 148px;
+      gap: 8px;
+      width: max-content;
+    }
+
+    .coupon-item {
+      width: 148px;
+      height: 76px;
+      background: var(--bg);
+      border-radius: var(--radius);
+      padding: 10px 0 0 16px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .coupon-item.used {
+      opacity: 0.4;
+    }
+    .coupon-item.used::after {
+      content: '사용완료';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--fg-weak);
+      background: rgba(255,255,255,0.8);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .coupon-category {
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 16px;
+      color: var(--fg);
+      letter-spacing: -0.3px;
+      margin-bottom: 4px;
+    }
+    .coupon-amount {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 18px;
+      color: var(--fg);
+      letter-spacing: -0.3px;
+      margin-bottom: 4px;
+    }
+    .coupon-condition {
+      font-size: 10px;
+      font-weight: 400;
+      line-height: 14px;
+      color: var(--fg);
+      opacity: 0.3;
+      letter-spacing: -0.3px;
+    }
+
+    /* Card 4 – 멤버십 정보 */
+    .info-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 16px;
+    }
+    .info-row-label,
+    .info-row-value {
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 18px;
+      color: var(--fg);
+      opacity: 0.5;
+      letter-spacing: -0.3px;
+    }
+
+    .card-divider {
+      height: 1px;
+      background: var(--divider);
+      margin: 4px 0;
+    }
+
+    .purchase-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 12px 16px;
+      cursor: pointer;
+    }
+    .purchase-link span {
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 18px;
+      color: var(--fg);
+      opacity: 0.5;
+      letter-spacing: -0.3px;
+    }
+    .purchase-link svg {
+      color: var(--fg-weak);
+    }
+
+    /* Spacing helpers between sections */
+    .gap-top { margin-top: 12px; }
+  </style>
+</head>
+<body>
+
+  <!-- ① Status Bar -->
+  <div class="status-bar">
+    <span class="time">9:41</span>
+    <div class="icons">
+      <!-- Signal -->
+      <svg width="17" height="12" viewBox="0 0 17 12" fill="none">
+        <rect x="0" y="6" width="3" height="6" rx="1" fill="#141414"/>
+        <rect x="4.5" y="4" width="3" height="8" rx="1" fill="#141414"/>
+        <rect x="9" y="2" width="3" height="10" rx="1" fill="#141414"/>
+        <rect x="13.5" y="0" width="3" height="12" rx="1" fill="#141414"/>
+      </svg>
+      <!-- WiFi -->
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none">
+        <path d="M8 9.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z" fill="#141414"/>
+        <path d="M4.2 7.1a5.4 5.4 0 0 1 7.6 0" stroke="#141414" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M1.1 4.1a9.4 9.4 0 0 1 13.8 0" stroke="#141414" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <!-- Battery -->
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none">
+        <rect x="0.5" y="0.5" width="21" height="11" rx="2.5" stroke="#141414" stroke-opacity="0.35"/>
+        <rect x="2" y="2" width="17" height="8" rx="1.5" fill="#141414"/>
+        <path d="M23 4v4a2 2 0 0 0 0-4Z" fill="#141414" opacity="0.4"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ② Top Navigation Bar -->
+  <div class="nav-bar">
+    <button class="back-btn" onclick="history.back()" aria-label="뒤로 가기">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path d="M15 19l-7-7 7-7" stroke="#141414" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <span class="title">멤버십 혜택 상세</span>
+  </div>
+
+  <!-- ③ Scrollable content -->
+  <div class="scroll-area">
+
+    <!-- Hero: 받은 혜택 요약 -->
+    <div class="hero">
+      <div class="d-day-badge"><span>D-58일</span></div>
+      <div class="hero-label">
+        <span>멤버십으로 받은 혜택</span>
+        <svg class="info-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="7" stroke="#8C8C8C" stroke-width="1.4"/>
+          <path d="M8 7v5" stroke="#8C8C8C" stroke-width="1.4" stroke-linecap="round"/>
+          <circle cx="8" cy="4.5" r="0.8" fill="#8C8C8C"/>
+        </svg>
+      </div>
+      <div class="hero-point">30,000P</div>
+
+      <!-- Illustration (shopping bag scene) -->
+      <div class="hero-illust">
+        <svg class="hero-illust-svg" viewBox="0 0 92 92" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Background circle -->
+          <circle cx="46" cy="46" r="42" fill="#E8F7FF"/>
+          <!-- Bag body -->
+          <rect x="22" y="38" width="48" height="36" rx="5" fill="#FFFFFF" stroke="#00A1FF" stroke-width="2"/>
+          <!-- Bag handle -->
+          <path d="M34 38v-6a12 12 0 0 1 24 0v6" stroke="#00A1FF" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+          <!-- Star decoration -->
+          <path d="M46 50l1.5 4.5h4.5l-3.7 2.8 1.4 4.5L46 59.4l-3.7 2.4 1.4-4.5-3.7-2.8h4.5Z" fill="#00A1FF"/>
+          <!-- Sparkles -->
+          <circle cx="68" cy="26" r="3" fill="#FFD600"/>
+          <path d="M68 22v2M68 28v2M72 26h-2M64 26h-2" stroke="#FFD600" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="24" cy="30" r="2" fill="#00A1FF" opacity="0.5"/>
+          <circle cx="72" cy="60" r="2" fill="#00A1FF" opacity="0.4"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Card 1: 받은 혜택 상세 -->
+    <div class="section">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">받은 혜택 상세</div>
+        </div>
+
+        <!-- 가입비 페이백 -->
+        <div class="benefit-row">
+          <div class="benefit-row-left">
+            <div class="benefit-icon orange">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <circle cx="7" cy="7" r="6" fill="#FF8C00"/>
+                <text x="7" y="10.5" text-anchor="middle" font-size="7" fill="#fff" font-weight="700">P</text>
+              </svg>
+            </div>
+            <span class="benefit-label">가입비 페이백</span>
+          </div>
+          <span class="benefit-value">30,000P</span>
+        </div>
+
+        <!-- 배송비 혜택 -->
+        <div class="benefit-row">
+          <div class="benefit-row-left">
+            <div class="benefit-icon yellow">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <rect x="1" y="4" width="12" height="7" rx="1.5" fill="#C8A000"/>
+                <path d="M4 4V3a3 3 0 0 1 6 0v1" stroke="#C8A000" stroke-width="1.2" fill="none"/>
+                <rect x="5.5" y="6" width="3" height="2" rx="0.5" fill="#FFF3C4"/>
+              </svg>
+            </div>
+            <span class="benefit-label">배송비 혜택</span>
+          </div>
+          <span class="benefit-value">0P</span>
+        </div>
+
+        <!-- 구매 적립 포인트 -->
+        <div class="benefit-row">
+          <div class="benefit-row-left">
+            <div class="benefit-icon green">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <path d="M2 5h10l-1.5 6H3.5L2 5Z" fill="#00896B"/>
+                <path d="M4.5 5L5 2.5h4L9.5 5" stroke="#00896B" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="benefit-label">구매 적립 포인트</span>
+          </div>
+          <span class="benefit-value">0P</span>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-container">
+          <div class="progress-track">
+            <div class="progress-fill" style="width: 30%"></div>
+          </div>
+          <div class="progress-label">
+            0원 구매 달성 · <span class="blue">10% 적립 조건 도전 중</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: 포인트 적립 구간 -->
+    <div class="section gap-top">
+      <div class="card">
+        <div class="card-header" style="padding-bottom: 4px;">
+          <div class="card-title">포인트 적립 구간</div>
+          <div class="card-subtitle">
+            누적 구매금액에 따라 적립률이 달라져요
+            <span class="tooltip-wrapper" id="tooltipTrigger" onclick="toggleTooltip()">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="opacity:0.5;cursor:pointer;">
+                <circle cx="8" cy="8" r="7" stroke="#8C8C8C" stroke-width="1.4"/>
+                <path d="M8 7v5" stroke="#8C8C8C" stroke-width="1.4" stroke-linecap="round"/>
+                <circle cx="8" cy="4.5" r="0.8" fill="#8C8C8C"/>
+              </svg>
+              <div class="tooltip-box">
+                구매 적립 포인트는 구간별로 다르게 적용돼요.<br/>
+                0 – 200만원 구간: 적립 X<br/>
+                200만원 – 300만원 구간: 10% 적립<br/>
+                300만원 – 500만원 구간: 5% 적립
+              </div>
+            </span>
+          </div>
+        </div>
+
+        <div class="tier-bar-wrapper">
+          <div class="tier-bar">
+            <!-- 0~200만 (적립없음) -->
+            <div class="tier-segment none"></div>
+            <div class="tier-divider"></div>
+            <!-- 200~300만 (10%) -->
+            <div class="tier-segment ten">10%</div>
+            <div class="tier-divider"></div>
+            <!-- 300~500만+ (5%) -->
+            <div class="tier-segment five">5%</div>
+          </div>
+
+          <div class="tier-labels">
+            <span class="tier-label-item">0원</span>
+            <span class="tier-label-item">200만원</span>
+            <span class="tier-label-item">300만원</span>
+            <span class="tier-label-item">1,000만원</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: 배송비 5만원 지원 쿠폰팩 -->
+    <div class="section gap-top">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">배송비 5만원 지원 쿠폰팩</div>
+          <div class="card-subtitle">현재 8장 보유 중</div>
+        </div>
+
+        <div class="coupon-scroll-area">
+          <div class="coupon-grid">
+            <!-- Row 1, Col 1 -->
+            <div class="coupon-item">
+              <div class="coupon-category">가구</div>
+              <div class="coupon-amount">2만원 지원</div>
+              <div class="coupon-condition">500,000원 이상 구매 시</div>
+            </div>
+            <!-- Row 2, Col 1 -->
+            <div class="coupon-item">
+              <div class="coupon-category">가구</div>
+              <div class="coupon-amount">1만원 지원</div>
+              <div class="coupon-condition">300,000원 이상 구매 시</div>
+            </div>
+            <!-- Row 1, Col 2 -->
+            <div class="coupon-item">
+              <div class="coupon-category">홈데코/조명</div>
+              <div class="coupon-amount">3천원 지원</div>
+              <div class="coupon-condition">150,000원 이상 구매 시</div>
+            </div>
+            <!-- Row 2, Col 2 -->
+            <div class="coupon-item">
+              <div class="coupon-category">생활용품</div>
+              <div class="coupon-amount">3천원 지원</div>
+              <div class="coupon-condition">100,000원 이상 구매 시</div>
+            </div>
+            <!-- Row 1, Col 3 -->
+            <div class="coupon-item">
+              <div class="coupon-category">패브릭</div>
+              <div class="coupon-amount">5천원 지원</div>
+              <div class="coupon-condition">150,000원 이상 구매 시</div>
+            </div>
+            <!-- Row 2, Col 3 -->
+            <div class="coupon-item">
+              <div class="coupon-category">주방용품</div>
+              <div class="coupon-amount">3천원 지원</div>
+              <div class="coupon-condition">300,000원 이상 구매 시</div>
+            </div>
+            <!-- Row 1, Col 4 -->
+            <div class="coupon-item used">
+              <div class="coupon-category">전체 상품</div>
+              <div class="coupon-amount">3천원 지원</div>
+              <div class="coupon-condition">100,000원 이상 구매 시</div>
+            </div>
+            <!-- Row 2, Col 4 -->
+            <div class="coupon-item used">
+              <div class="coupon-category">전체 상품</div>
+              <div class="coupon-amount">3천원 지원</div>
+              <div class="coupon-condition">100,000원 이상 구매 시</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4: 오늘의집 멤버십 정보 -->
+    <div class="section gap-top" style="padding-bottom: 16px;">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">오늘의집 멤버십</div>
+          <div class="card-subtitle" style="color: var(--fg); opacity: 0.5;">90일 멤버십 이용 중</div>
+        </div>
+
+        <div class="info-row">
+          <span class="info-row-label">시작일</span>
+          <span class="info-row-value">2025년 1월 28일</span>
+        </div>
+        <div class="info-row">
+          <span class="info-row-label">종료일</span>
+          <span class="info-row-value">2025년 4월 27일</span>
+        </div>
+
+        <div class="card-divider" style="margin: 8px 0 0;"></div>
+
+        <div class="purchase-link">
+          <span>구매 내역</span>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M4.5 2l4 4-4 4" stroke="#8C8C8C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /scroll-area -->
+
+  <script>
+    function toggleTooltip() {
+      const el = document.getElementById('tooltipTrigger');
+      el.classList.toggle('active');
+    }
+    // Close tooltip when clicking outside
+    document.addEventListener('click', function(e) {
+      const trigger = document.getElementById('tooltipTrigger');
+      if (!trigger.contains(e.target)) {
+        trigger.classList.remove('active');
+      }
+    });
+  </script>
+</body>
+</html>
